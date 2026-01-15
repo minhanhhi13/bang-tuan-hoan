@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+</html><!doctype html>
+<html lang="vi">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng Tuần Hoàn Hóa Học</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 20px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;
+    }
+
+    .wrapper {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      color: #2d3748;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      padding: 10px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      width: 200px;
+      transition: all 0.2s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: #5568d3;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .main-content {
+      display: flex;
+      gap: 24px;
+    }
+
+    .table-container {
+      flex: 1;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .periodic-table {
+      display: grid;
+      grid-template-columns: repeat(18, 60px);
+      gap: 4px;
+      padding: 12px;
+      background: #f7fafc;
+      border-radius: 12px;
+    }
+
+    .element {
+      background: white;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 60px;
+    }
+
+    .element:hover {
+      transform: scale(1.08);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      z-index: 10;
+    }
+
+    .element.highlighted {
+      border: 3px solid #667eea;
+      box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+      transform: scale(1.05);
+    }
+
+    .element.dimmed {
+      opacity: 0.3;
+    }
+
+    .element-num {
+      font-size: 7px;
+      color: #718096;
+      font-weight: 600;
+      position: absolute;
+      top: 3px;
+      left: 5px;
+    }
+
+    .element-mass {
+      font-size: 5px;
+      color: #718096;
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      font-weight: 500;
+    }
+
+    .element-symbol {
+      font-size: 18px;
+      font-weight: 700;
+      color: #2d3748;
+      line-height: 1;
+      text-align: center;
+    }
+
+    .element-name {
+      font-size: 6px;
+      color: #4a5568;
+      line-height: 1.2;
+      text-align: center;
+      margin-top: 1.5px;
+    }
+
+    .empty-cell {
+      grid-column: span 1;
+    }
+
+    .klk { background: linear-gradient(135deg, #fed7d7 0%, #feb2b2 100%); border-color: #fc8181; }
+    .klkt { background: linear-gradient(135deg, #feebc8 0%, #fbd38d 100%); border-color: #f6ad55; }
+    .klct { background: linear-gradient(135deg, #fefcbf 0%, #faf089 100%); border-color: #f6e05e; }
+    .ak { background: linear-gradient(135deg, #bee3f8 0%, #90cdf4 100%); border-color: #63b3ed; }
+    .pk { background: linear-gradient(135deg, #c6f6d5 0%, #9ae6b4 100%); border-color: #68d391; }
+    .Halogen { background: linear-gradient(135deg, #fed7e2 0%, #fbb6ce 100%); border-color: #f687b3; }
+    .kh { background: linear-gradient(135deg, #e6fffa 0%, #b2f5ea 100%); border-color: #81e6d9; }
+    .Lantan { background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e0 100%); border-color: #a0aec0; }
+    .Actini { background: linear-gradient(135deg, #d6bcfa 0%, #b794f4 100%); border-color: #9f7aea; }
+    .klsct { background: linear-gradient(135deg, #e9d8fd 0%, #d6bcfa 100%); border-color: #b794f4; }
+
+    .legend {
+      width: 180px;
+      background: #f7fafc;
+      border-radius: 12px;
+      padding: 16px;
+      flex-shrink: 0;
+    }
+
+    .legend h3 {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .legend-item:hover {
+      background: white;
+      transform: translateX(4px);
+    }
+
+    .legend-color {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      margin-right: 8px;
+      border: 2px solid #cbd5e0;
+      flex-shrink: 0;
+    }
+
+    .legend-label {
+      font-size: 11px;
+      color: #4a5568;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 400px;
+      height: 100%;
+      z-index: 1000;
+      box-shadow: -4px 0 20px rgba(0,0,0,0.3);
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+      }
+      to {
+        transform: translateX(0);
+      }
+    }
+
+    .modal.active {
+      display: block;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 32px;
+      height: 100%;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: #e2e8f0;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+      background: #cbd5e0;
+      transform: rotate(90deg);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .modal-symbol {
+      font-size: 48px;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .modal-title {
+      flex: 1;
+    }
+
+    .modal-title h2 {
+      margin: 0;
+      font-size: 28px;
+      color: #2d3748;
+    }
+
+    .modal-title p {
+      margin: 4px 0 0 0;
+      font-size: 14px;
+      color: #718096;
+    }
+
+    .modal-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .detail-item {
+      background: #f7fafc;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .detail-label {
+      font-size: 12px;
+      color: #718096;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .detail-value {
+      font-size: 18px;
+      color: #2d3748;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        flex-direction: column;
+      }
+
+      .legend {
+        width: 100%;
+      }
+
+      .periodic-table {
+        grid-template-columns: repeat(18, 50px);
+      }
+
+      .element {
+        height: 50px;
+      }
+
+      .modal {
+        width: 100%;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <main>
+   <div class="wrapper">
+    <header>
+     <h1 id="main-title">Bảng Tuần Hoàn Hóa Học</h1>
+     <div class="controls"><label for="search-input" style="position: absolute; width: 1px; height: 1px; overflow: hidden;">Tìm kiếm nguyên tố</label> <input type="text" id="search-input" placeholder="Tìm nguyên tố..."> <button id="search-btn">Tìm kiếm</button> <button id="reset-btn">Làm mới</button>
+     </div>
+    </header>
+    <div class="main-content">
+     <div class="table-container">
+      <div class="periodic-table" id="periodic-table"></div>
+     </div>
+     <aside class="legend">
+      <h3 id="legend-title">Chú giải</h3>
+      <div id="legend-items"></div>
+     </aside>
+    </div>
+   </div>
+  </main>
+  <div class="modal" id="element-modal">
+   <div class="modal-content"><button class="modal-close" id="modal-close" aria-label="Đóng">×</button>
+    <div class="modal-header">
+     <div class="modal-symbol" id="modal-symbol"></div>
+     <div class="modal-title">
+      <h2 id="modal-name"></h2>
+      <p id="modal-category"></p>
+     </div>
+    </div>
+    <div class="modal-details" id="modal-details"></div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      main_title: "Bảng Tuần Hoàn Hóa Học",
+      legend_title: "Chú giải",
+      search_placeholder: "Tìm nguyên tố...",
+      reset_button_text: "Làm mới",
+      search_button_text: "Tìm kiếm",
+      background_color: "#667eea",
+      surface_color: "#ffffff",
+      text_color: "#2d3748",
+      primary_action_color: "#667eea",
+      secondary_action_color: "#e2e8f0",
+      font_family: "Inter",
+      font_size: 16
+    };
+
+          const elements = [
+            {num: 1, symbol: "H", name: "Hydro", nameEn: "Hydrogen", row: 1, col: 1, mass: 1.008, density: 0.00008988, group: 1, period: 1, category: "pk", electron: "1s¹", oxidation: "-1, +1", electronegativity: 2.20, description: "Khí không màu, không mùi, dễ cháy nhất"},
+            {num: 2, symbol: "He", name: "Heli", nameEn: "Helium", row: 1, col: 18, mass: 4.003, density: 0.0001785, group: 18, period: 1, category: "kh", electron: "1s²", oxidation: "0", electronegativity: "-", description: "Khí trơ, nhẹ thứ hai sau hydrogen"},
+            {num: 3, symbol: "Li", name: "Liti", nameEn: "Lithium", row: 2, col: 1, mass: 6.941, density: 0.534, group: 1, period: 2, category: "klk", electron: "[He] 2s¹", oxidation: "+1", electronegativity: 0.98, description: "Kim loại mềm, màu bạc, nhẹ nhất trong các kim loại"},
+            {num: 4, symbol: "Be", name: "Beri", nameEn: "Beryllium", row: 2, col: 2, mass: 9.012, density: 1.85, group: 2, period: 2, category: "klkt", electron: "[He] 2s²", oxidation: "+2", electronegativity: 1.57, description: "Kim loại cứng, màu xám thép"},
+            {num: 5, symbol: "B", name: "Bo", nameEn: "Boron", row: 2, col: 13, mass: 10.811, density: 2.34, group: 13, period: 2, category: "ak", electron: "[He] 2s² 2p¹", oxidation: "+3", electronegativity: 2.04, description: "Chất rắn màu đen hoặc nâu"},
+            {num: 6, symbol: "C", name: "Cacbon", nameEn: "Carbon", row: 2, col:14 , mass: 12.011, density: 2.267, group: 14, period: 2, category: "pk", electron: "[He] 2s² 2p²", oxidation: "-4, -3, -2, -1, +1, +2, +3, +4", electronegativity: 2.55, description: "Nguyên tố cơ bản của sự sống"},
+            {num: 7, symbol: "N", name: "Nitơ", nameEn: "Nitrogen", row: 2, col: 15, mass: 14.007, density: 0.0012506, group: 15, period: 2, category: "pk", electron: "[He] 2s² 2p³", oxidation: "-3, +3, +5", electronegativity: 3.04, description: "Khí không màu, chiếm 78% khí quyển"},
+            {num: 8, symbol: "O", name: "Oxi", nameEn: "Oxygen", row: 2, col: 16, mass: 15.999, density: 0.001429, group: 16, period: 2, category: "pk", electron: "[He] 2s² 2p⁴", oxidation: "-2", electronegativity: 3.44, description: "Khí không màu, cần thiết cho sự sống"},
+            {num: 9, symbol: "F", name: "Flo", nameEn: "Fluorine", row: 2, col: 17, mass: 18.998, density: 0.001696, group: 17, period: 2, category: "Halogen", electron: "[He] 2s² 2p⁵", oxidation: "-1", electronegativity: 3.98, description: "Phi kim hoạt động mạnh nhất"},
+            {num: 10, symbol: "Ne", name: "Neon", nameEn: "Neon", row: 2, col: 18, mass: 20.180, density: 0.0008999, group: 18, period: 2, category: "kh", electron: "[He] 2s² 2p⁶", oxidation: "0", electronegativity: "-", description: "Khí trơ, phát sáng màu đỏ cam"},
+            {num: 11, symbol: "Na", name: "Natri", nameEn: "Sodium", row: 3, col: 1, mass: 22.990, density: 0.971, group: 1, period: 3, category: "klk", electron: "[Ne] 3s¹", oxidation: "+1", electronegativity: 0.93, description: "Kim loại mềm, màu bạc, phản ứng mạnh với nước"},
+            {num: 12, symbol: "Mg", name: "Magie", nameEn: "Magnesium", row: 3, col: 2, mass: 24.305, density: 1.738, group: 2, period: 3, category: "klkt", electron: "[Ne] 3s²", oxidation: "+2", electronegativity: 1.31, description: "Kim loại nhẹ, màu bạc trắng"},
+            {num: 13, symbol: "Al", name: "Nhôm", nameEn: "Aluminium", row: 3, col: 13, mass: 26.982, density: 2.698, group: 13, period: 3, category: "klsct", electron: "[Ne] 3s² 3p¹", oxidation: "+3", electronegativity: 1.61, description: "Kim loại nhẹ, dẫn điện tốt"},
+            {num: 14, symbol: "Si", name: "Silic", nameEn: "Silicon", row: 3, col: 14, mass: 28.086, density: 2.3296, group: 14, period: 3, category: "ak", electron: "[Ne] 3s² 3p²", oxidation: "-4, +4", electronegativity: 1.90, description: "Bán dẫn quan trọng trong công nghệ"},
+            {num: 15, symbol: "P", name: "Photpho", nameEn: "Phosphorus", row: 3, col: 15, mass: 30.974, density: 1.82, group: 15, period: 3, category: "pk", electron: "[Ne] 3s² 3p³", oxidation: "-3, +3, +5", electronegativity: 2.19, description: "Phi kim hoạt động mạnh"},
+            {num: 16, symbol: "S", name: "Lưu huỳnh", nameEn: "Sulfur", row: 3, col: 16, mass: 32.065, density: 2.067, group: 16, period: 3, category: "pk", electron: "[Ne] 3s² 3p⁴", oxidation: "-2, +2, +4, +6", electronegativity: 2.58, description: "Chất rắn màu vàng"},
+            {num: 17, symbol: "Cl", name: "Clo", nameEn: "Chlorine", row: 3, col: 17, mass: 35.453, density: 0.003214, group: 17, period: 3, category: "Halogen", electron: "[Ne] 3s² 3p⁵", oxidation: "-1, +1, +3, +5, +7", electronegativity: 3.16, description: "Khí màu vàng lục, độc"},
+            {num: 18, symbol: "Ar", name: "Argon", nameEn: "Argon", row: 3, col: 18, mass: 39.948, density: 0.0017837, group: 18, period: 3, category: "kh", electron: "[Ne] 3s² 3p⁶", oxidation: "0", electronegativity: "-", description: "Khí trơ, chiếm 1% khí quyển"},
+            {num: 19, symbol: "K", name: "Kali", nameEn: "Potassium", row: 4, col: 1, mass: 39.098, density: 0.862, group: 1, period: 4, category: "klk", electron: "[Ar] 4s¹", oxidation: "+1", electronegativity: 0.82, description: "Kim loại mềm, phản ứng mạnh"},
+            {num: 20, symbol: "Ca", name: "Canxi", nameEn: "Calcium", row: 4, col: 2, mass: 40.078, density: 1.54, group: 2, period: 4, category: "klkt", electron: "[Ar] 4s²", oxidation: "+2", electronegativity: 1.00, description: "Kim loại mềm màu bạc"},
+            {num: 21, symbol: "Sc", name: "Scandi", nameEn: "Scandium", row: 4, col: 3, mass: 44.956, density: 2.989, group: 3, period: 4, category: "klct", electron: "[Ar] 3d¹ 4s²", oxidation: "+3", electronegativity: 1.36, description: "Kim loại màu bạc trắng"},
+            {num: 22, symbol: "Ti", name: "Titan", nameEn: "Titanium", row: 4, col: 4, mass: 47.867, density: 4.54, group: 4, period: 4, category: "klct", electron: "[Ar] 3d² 4s²", oxidation: "+4", electronegativity: 1.54, description: "Kim loại bền, nhẹ, chống ăn mòn"},
+            {num: 23, symbol: "V", name: "Vanadi", nameEn: "Vanadium", row: 4, col: 5, mass: 50.942, density: 6.11, group: 5, period: 4, category: "klct", electron: "[Ar] 3d³ 4s²", oxidation: "+5", electronegativity: 1.63, description: "Kim loại cứng màu bạc xám"},
+            {num: 24, symbol: "Cr", name: "Crom", nameEn: "Chromium", row: 4, col: 6, mass: 51.996, density: 7.15, group: 6, period: 4, category: "klct", electron: "[Ar] 3d⁵ 4s¹", oxidation: "+3, +6", electronegativity: 1.66, description: "Kim loại cứng màu bạc"},
+            {num: 25, symbol: "Mn", name: "Mangan", nameEn: "Manganese", row: 4, col: 7, mass: 54.938, density: 7.44, group: 7, period: 4, category: "klct", electron: "[Ar] 3d⁵ 4s²", oxidation: "+2, +4, +7", electronegativity: 1.55, description: "Kim loại cứng màu xám"},
+            {num: 26, symbol: "Fe", name: "Sắt", nameEn: "Iron", row: 4, col: 8, mass: 55.845, density: 7.874, group: 8, period: 4, category: "klct", electron: "[Ar] 3d⁶ 4s²", oxidation: "+2, +3", electronegativity: 1.83, description: "Kim loại phổ biến nhất"},
+            {num: 27, symbol: "Co", name: "Coban", nameEn: "Cobalt", row: 4, col: 9, mass: 58.933, density: 8.86, group: 9, period: 4, category: "klct", electron: "[Ar] 3d⁷ 4s²", oxidation: "+2, +3, +6", electronegativity: 1.88, description: "Kim loại cứng màu xám"},
+            {num: 28, symbol: "Ni", name: "Niken", nameEn: "Nickel", row: 4, col: 10, mass: 58.693, density: 8.912, group: 10, period: 4, category: "klct", electron: "[Ar] 3d⁸ 4s²", oxidation: "+2, +3", electronegativity: 1.91, description: "Kim loại màu bạc trắng"},
+            {num: 29, symbol: "Cu", name: "Đồng", nameEn: "Copper", row: 4, col: 11, mass: 63.546, density: 8.96, group: 11, period: 4, category: "klct", electron: "[Ar] 3d¹⁰ 4s¹", oxidation: "+2", electronegativity: 1.90, description: "Kim loại màu đỏ, dẫn điện tốt"},
+            {num: 30, symbol: "Zn", name: "Kẽm", nameEn: "Zinc", row: 4, col: 12, mass: 65.38, density: 7.134, group: 12, period: 4, category: "klct", electron: "[Ar] 3d¹⁰ 4s²", oxidation: "+2", electronegativity: 1.65, description: "Kim loại màu xám xanh"},
+            {num: 31, symbol: "Ga", name: "Gali", nameEn: "Gallium", row: 4, col: 13, mass: 69.723, density: 5.907, group: 13, period: 4, category: "klsct", electron: "[Ar] 3d¹⁰ 4s² 4p¹", oxidation: "+3", electronegativity: 1.81, description: "Kim loại mềm màu bạc"},
+            {num: 32, symbol: "Ge", name: "Gecmani", nameEn: "Germanium", row: 4, col: 14, mass: 72.64, density: 5.323, group: 14, period: 4, category: "ak", electron: "[Ar] 3d¹⁰ 4s² 4p²", oxidation: "-4, +2, +4", electronegativity: 2.01, description: "Á kim màu trắng xám"},
+            {num: 33, symbol: "As", name: "Asen", nameEn: "Arsenic", row: 4, col: 15, mass: 74.922, density: 5.776, group: 15, period: 4, category: "ak", electron: "[Ar] 3d¹⁰ 4s² 4p³", oxidation: "-3, +3, +5", electronegativity: 2.18, description: "Á kim màu xám, độc"},
+            {num: 34, symbol: "Se", name: "Selen", nameEn: "Selenium", row: 4, col: 16, mass: 78.96, density: 4.809, group: 16, period: 4, category: "pk", electron: "[Ar] 3d¹⁰ 4s² 4p⁴", oxidation: "-2, +2, +4, +6", electronegativity: 2.55, description: "Phi kim màu xám"},
+            {num: 35, symbol: "Br", name: "Brom", nameEn: "Bromine", row: 4, col: 17, mass: 79.904, density: 3.122, group: 17, period: 4, category: "Halogen", electron: "[Ar] 3d¹⁰ 4s² 4p⁵", oxidation: "-1, +1, +3, +5", electronegativity: 2.96, description: "Chất lỏng màu đỏ nâu"},
+            {num: 36, symbol: "Kr", name: "Krypton", nameEn: "Krypton", row: 4, col: 18, mass: 83.798, density: 0.003733, group: 18, period: 4, category: "kh", electron: "[Ar] 3d¹⁰ 4s² 4p⁶", oxidation: "+2", electronegativity: 3.00, description: "Khí trơ không màu"},
+            {num: 37, symbol: "Rb", name: "Rubidi", nameEn: "Rubidium", row: 5, col: 1, mass: 85.468, density: 1.532, group: 1, period: 5, category: "klk", electron: "[Kr] 5s¹", oxidation: "+1", electronegativity: 0.82, description: "Kim loại kiềm mềm màu bạc"},
+            {num: 38, symbol: "Sr", name: "Stronti", nameEn: "Strontium", row: 5, col: 2, mass: 87.62, density: 2.64, group: 2, period: 5, category: "klkt", electron: "[Kr] 5s²", oxidation: "+2", electronegativity: 0.95, description: "Kim loại mềm màu bạc vàng"},
+            {num: 39, symbol: "Y", name: "Ytri", nameEn: "Yttrium", row: 5, col: 3, mass: 88.906, density: 4.469, group: 3, period: 5, category: "klct", electron: "[Kr] 4d¹ 5s²", oxidation: "+3", electronegativity: 1.22, description: "Kim loại màu bạc"},
+            {num: 40, symbol: "Zr", name: "Zirconi", nameEn: "Zirconium", row: 5, col: 4, mass: 91.224, density: 6.506, group: 4, period: 5, category: "klct", electron: "[Kr] 4d² 5s²", oxidation: "+4", electronegativity: 1.33, description: "Kim loại màu xám trắng"},
+            {num: 41, symbol: "Nb", name: "Niobi", nameEn: "Niobium", row: 5, col: 5, mass: 92.906, density: 8.57, group: 5, period: 5, category: "klct", electron: "[Kr] 4d⁴ 5s¹", oxidation: "+5", electronegativity: 1.6, description: "Kim loại màu xám bóng"},
+            {num: 42, symbol: "Mo", name: "Molipden", nameEn: "Molybdenum", row: 5, col: 6, mass: 95.96, density: 10.22, group: 6, period: 5, category: "klct", electron: "[Kr] 4d⁵ 5s¹", oxidation: "+4, +6", electronegativity: 2.16, description: "Kim loại màu xám bạc"},
+            {num: 43, symbol: "Tc", name: "Tecneti", nameEn: "Technetium", row: 5, col: 7, mass: 98, density: 11.5, group: 7, period: 5, category: "klct", electron: "[Kr] 4d⁵ 5s²", oxidation: "+4, +7", electronegativity: 1.9, description: "Kim loại phóng xạ màu bạc"},
+            {num: 44, symbol: "Ru", name: "Rutheni", nameEn: "Ruthenium", row: 5, col: 8, mass: 101.07, density: 12.37, group: 8, period: 5, category: "klct", electron: "[Kr] 4d⁷ 5s¹", oxidation: "+3, +4", electronegativity: 2.2, description: "Kim loại cứng màu trắng"},
+            {num: 45, symbol: "Rh", name: "Rhodi", nameEn: "Rhodium", row: 5, col: 9, mass: 102.91, density: 12.41, group: 9, period: 5, category: "klct", electron: "[Kr] 4d⁸ 5s¹", oxidation: "+3", electronegativity: 2.28, description: "Kim loại quý màu bạc trắng"},
+            {num: 46, symbol: "Pd", name: "Paladi", nameEn: "Palladium", row: 5, col: 10, mass: 106.42, density: 12.02, group: 10, period: 5, category: "klct", electron: "[Kr] 4d¹⁰", oxidation: "+2, +4", electronegativity: 2.20, description: "Kim loại quý màu bạc trắng"},
+            {num: 47, symbol: "Ag", name: "Bạc", nameEn: "Silver", row: 5, col: 11, mass: 107.87, density: 10.501, group: 11, period: 5, category: "klct", electron: "[Kr] 4d¹⁰ 5s¹", oxidation: "+1", electronegativity: 1.93, description: "Kim loại quý màu trắng bóng"},
+            {num: 48, symbol: "Cd", name: "Cadimi", nameEn: "Cadmium", row: 5, col: 12, mass: 112.41, density: 8.69, group: 12, period: 5, category: "klct", electron: "[Kr] 4d¹⁰ 5s²", oxidation: "+2", electronegativity: 1.69, description: "Kim loại mềm màu bạc xanh"},
+            {num: 49, symbol: "In", name: "Indi", nameEn: "Indium", row: 5, col: 13, mass: 114.82, density: 7.31, group: 13, period: 5, category: "klsct", electron: "[Kr] 4d¹⁰ 5s² 5p¹", oxidation: "+3", electronegativity: 1.78, description: "Kim loại mềm màu bạc"},
+            {num: 50, symbol: "Sn", name: "Thiếc", nameEn: "Tin", row: 5, col: 14, mass: 118.71, density: 7.287, group: 14, period: 5, category: "klsct", electron: "[Kr] 4d¹⁰ 5s² 5p²", oxidation: "-4, +2, +4", electronegativity: 1.96, description: "Kim loại mềm màu bạc"},
+            {num: 51, symbol: "Sb", name: "Antimon", nameEn: "Antimony", row: 5, col: 15, mass: 121.76, density: 6.685, group: 15, period: 5, category: "ak", electron: "[Kr] 4d¹⁰ 5s² 5p³", oxidation: "-3, +3, +5", electronegativity: 2.05, description: "Á kim màu bạc xanh"},
+            {num: 52, symbol: "Te", name: "Telu", nameEn: "Tellurium", row: 5, col: 16, mass: 127.60, density: 6.232, group: 16, period: 5, category: "ak", electron: "[Kr] 4d¹⁰ 5s² 5p⁴", oxidation: "-2, +2, +4, +6", electronegativity: 2.1, description: "Á kim màu bạc trắng"},
+            {num: 53, symbol: "I", name: "Iot", nameEn: "Iodine", row: 5, col: 17, mass: 126.90, density: 4.93, group: 17, period: 5, category: "Halogen", electron: "[Kr] 4d¹⁰ 5s² 5p⁵", oxidation: "-1, +1, +3, +5, +7", electronegativity: 2.66, description: "Chất rắn màu tím đen"},
+            {num: 54, symbol: "Xe", name: "Xenon", nameEn: "Xenon", row: 5, col: 18, mass: 131.29, density: 0.005887, group: 18, period: 5, category: "kh", electron: "[Kr] 4d¹⁰ 5s² 5p⁶", oxidation: "+2, +4, +6", electronegativity: 2.60, description: "Khí trơ không màu"},
+            {num: 55, symbol: "Cs", name: "Xesi", nameEn: "Cesium", row: 6, col: 1, mass: 132.91, density: 1.873, group: 1, period: 6, category: "klk", electron: "[Xe] 6s¹", oxidation: "+1", electronegativity: 0.79, description: "Kim loại kiềm mềm màu vàng"},
+            {num: 56, symbol: "Ba", name: "Bari", nameEn: "Barium", row: 6, col: 2, mass: 137.33, density: 3.594, group: 2, period: 6, category: "klkt", electron: "[Xe] 6s²", oxidation: "+2", electronegativity: 0.89, description: "Kim loại mềm màu bạc trắng"},
+            {num: 57, symbol: "La", name: "Lantan", nameEn: "Lanthanum", row: 6, col: 3, mass: 138.91, density: 6.145, group: 3, period: 6, category: "Lantan", electron: "[Xe] 5d¹ 6s²", oxidation: "+3", electronegativity: 1.10, description: "Kim loại mềm màu bạc trắng"},
+            {num: 72, symbol: "Hf", name: "Hafni", nameEn: "Hafnium", row: 6, col: 4, mass: 178.49, density: 13.31, group: 4, period: 6, category: "klct", electron: "[Xe] 4f¹⁴ 5d² 6s²", oxidation: "+4", electronegativity: 1.3, description: "Kim loại màu bạc xám"},
+            {num: 73, symbol: "Ta", name: "Tantali", nameEn: "Tantalum", row: 6, col: 5, mass: 180.95, density: 16.654, group: 5, period: 6, category: "klct", electron: "[Xe] 4f¹⁴ 5d³ 6s²", oxidation: "+5", electronegativity: 1.5, description: "Kim loại cứng màu xám xanh"},
+            {num: 74, symbol: "W", name: "Vonfram", nameEn: "Tungsten", row: 6, col: 6, mass: 183.84, density: 19.25, group: 6, period: 6, category: " klct", electron: "[Xe] 4f¹⁴ 5d⁴ 6s²", oxidation: "+4, +6", electronegativity: 2.36, description: "Kim loại cứng nhất, màu xám"},
+            {num: 75, symbol: "Re", name: "Reni", nameEn: "Rhenium", row: 6, col: 7, mass: 186.21, density: 21.02, group: 7, period: 6, category: "klct", electron: "[Xe] 4f¹⁴ 5d⁵ 6s²", oxidation: "+4", electronegativity: 1.9, description: "Kim loại màu bạc trắng"},
+            {num: 76, symbol: "Os", name: "Osmi", nameEn: "Osmium", row: 6, col: 8, mass: 190.23, density: 22.59, group: 8, period: 6, category: "klct", electron: "[Xe] 4f¹⁴ 5d⁶ 6s²", oxidation: "+4", electronegativity: 2.2, description: "Kim loại cứng màu xanh xám"},
+            {num: 77, symbol: "Ir", name: "Iridi", nameEn: "Iridium", row: 6, col: 9, mass: 192.22, density: 22.56, group: 9, period: 6, category: "klct", electron: "[Xe] 4f¹⁴ 5d⁷ 6s²", oxidation: "+3, +4", electronegativity: 2.20, description: "Kim loại cứng màu trắng"},
+            {num: 78, symbol: "Pt", name: "Platin", nameEn: "Platinum", row: 6, col: 10, mass: 195.08, density: 21.46, group: 10, period: 6, category: "klct", electron: "[Xe] 4f¹⁴ 5d⁹ 6s¹", oxidation: "+2, +4", electronegativity: 2.28, description: "Kim loại quý màu trắng bạc"},
+            {num: 79, symbol: "Au", name: "Vàng", nameEn: "Gold", row: 6, col: 11, mass: 196.97, density: 19.282, group: 11, period: 6, category: "klct", electron: "[Xe] 4f¹⁴ 5d¹⁰ 6s¹", oxidation: "+3", electronegativity: 2.54, description: "Kim loại quý màu vàng"},
+            {num: 80, symbol: "Hg", name: "Thủy ngân", nameEn: "Mercury", row: 6, col: 12, mass: 200.59, density: 13.5336, group: 12, period: 6, category: "klct", electron: "[Xe] 4f¹⁴ 5d¹⁰ 6s²", oxidation: "+1, +2", electronegativity: 2.00, description: "Kim loại lỏng màu bạc"},
+            {num: 81, symbol: "Tl", name: "Tali", nameEn: "Thallium", row: 6, col: 13, mass: 204.38, density: 11.85, group: 13, period: 6, category: "klsct", electron: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹", oxidation: "+1, +3", electronegativity: 1.62, description: "Kim loại mềm màu xám"},
+            {num: 82, symbol: "Pb", name: "Chì", nameEn: "Lead", row: 6, col: 14, mass: 207.2, density: 11.342, group: 14, period: 6, category: "klsct", electron: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²", oxidation: "+2, +4", electronegativity: 2.33, description: "Kim loại mềm màu xám xanh"},
+            {num: 83, symbol: "Bi", name: "Bismut", nameEn: "Bismuth", row: 6, col: 15, mass: 208.98, density: 9.807, group: 15, period: 6, category: "klsct", electron: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³", oxidation: "+3", electronegativity: 2.02, description: "Kim loại giòn màu trắng hồng"},
+            {num: 84, symbol: "Po", name: "Poloni", nameEn: "Polonium", row: 6, col: 16, mass: 209, density: 9.32, group: 16, period: 6, category: "ak", electron: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴", oxidation: "-2, +2, +4", electronegativity: 2.0, description: "Á kim phóng xạ hiếm"},
+            {num: 85, symbol: "At", name: "Astatin", nameEn: "Astatine", row: 6, col: 17, mass: 210, density: 7, group: 17, period: 6, category: "Halogen", electron: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁵", oxidation: "-1, +1", electronegativity: 2.2, description: "Halogen phóng xạ hiếm"},
+            {num: 86, symbol: "Rn", name: "Radon", nameEn: "Radon", row: 6, col: 18, mass: 222, density: 0.00973, group: 18, period: 6, category: "kh", electron: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁶", oxidation: "+2", electronegativity: 2.2, description: "Khí trơ phóng xạ"},
+            {num: 87, symbol: "Fr", name: "Franxi", nameEn: "Francium", row: 7, col: 1, mass: 223, density: 1.87, group: 1, period: 7, category: "klk", electron: "[Rn] 7s¹", oxidation: "+1", electronegativity: 0.7, description: "Kim loại kiềm phóng xạ hiếm"},
+            {num: 88, symbol: "Ra", name: "Radi", nameEn: "Radium", row: 7, col: 2, mass: 226, density: 5.5, group: 2, period: 7, category: "klkt", electron: "[Rn] 7s²", oxidation: "+2", electronegativity: 0.9, description: "Kim loại phóng xạ màu bạc trắng"},
+            {num: 104, symbol: "Rf", name: "Rutherfordi", nameEn: "Rutherfordium", row: 7, col: 4, mass: 267, density: 23, group: 4, period: 7, category: "klct", electron: "[Rn] 5f¹⁴ 6d² 7s²", oxidation: "+4", electronegativity: "chưa có dữ liệu", description: "Kim loại phóng xạ tổng hợp"},
+            {num: 105, symbol: "Db", name: "Dubni", nameEn: "Dubnium", row: 7, col: 5, mass: 268, density: 29, group: 5, period: 7, category: "klct", electron: "[Rn] 5f¹⁴ 6d³ 7s²", oxidation: "+5", electronegativity: "chưa có dữ liệu", description: "Kim loại phóng xạ tổng hợp"},
+            {num: 106, symbol: "Sg", name: "Seaborgi", nameEn: "Seaborgium", row: 7, col: 6, mass: 271, density: 35, group: 6, period: 7, category: "klct", electron: "[Rn] 5f¹⁴ 6d⁴ 7s²", oxidation: "+6", electronegativity: "chưa có dữ liệu", description: "Kim loại phóng xạ tổng hợp"},
+            {num: 107, symbol: "Bh", name: "Bohri", nameEn: "Bohrium", row: 7, col: 7, mass: 272, density: 37, group: 7, period: 7, category: "klct", electron: "[Rn] 5f¹⁴ 6d⁵ 7s²", oxidation: "+7", electronegativity:" chưa có dữ liệu", description: "Kim loại phóng xạ tổng hợp"},
+            {num: 108, symbol: "Hs", name: "Hassi", nameEn: "Hassium", row: 7, col: 8, mass: 270, density: 41, group: 8, period: 7, category: "klct", electron: "[Rn] 5f¹⁴ 6d⁶ 7s²", oxidation: "+8", electronegativity:" chưa có dữ liệu", description: "Kim loại phóng xạ tổng hợp"},
+            {num: 109, symbol: "Mt", name: "Meitneri", nameEn: "Meitnerium", row: 7, col: 9, mass: 276, density: 37, group: 9, period: 7, category: "klct", electron: "[Rn] 5f¹⁴ 6d⁷ 7s²", oxidation: "0", electronegativity: "chưa có dữ liệu", description: "Kim loại phóng xạ tổng hợp"},
+            {num: 110, symbol: "Ds", name: "Darmstadti", nameEn: "Darmstadtium", row: 7, col: 10, mass: 281, density: 34, group: 10, period: 7, category: "klct", electron: "[Rn] 5f¹⁴ 6d⁹ 7s¹", oxidation: "0", electronegativity: "chưa có dữ liệu", description: "Kim loại phóng xạ tổng hợp"},
+            {num: 111, symbol: "Rg", name: "Roentgeni", nameEn: "Roentgenium", row: 7, col: 11, mass: 280, density: 28, group: 11, period: 7, category: "klct", electron: "[Rn] 5f¹⁴ 6d¹⁰ 7s¹", oxidation: "0", electronegativity: "chưa có dữ liệu", description: "Kim loại phóng xạ tổng hợp"},
+            {num: 112, symbol: "Cn", name: "Copernici", nameEn: "Copernicium", row: 7, col: 12, mass: 285, density: 23, group: 12, period: 7, category: "klct", electron: "[Rn] 5f¹⁴ 6d¹⁰ 7s²", oxidation: "+2", electronegativity: "chưa có dữ liệu", description: "Kim loại phóng xạ tổng hợp"},
+            {num: 113, symbol: "Nh", name: "Nihoni", nameEn: "Nihonium", row: 7, col: 13, mass: 284, density: 16, group: 13, period: 7, category: "klsct", electron: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹", oxidation: "0", electronegativity: "chưa có dữ liệu", description: "Kim loại phóng xạ tổng hợp"},
+            {num: 114, symbol: "Fl", name: "Fleorovi", nameEn: "Flerovium", row: 7, col: 14, mass: 289, density: 14, group: 14, period: 7, category: "klsct", electron: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p²", oxidation: "0", electronegativity: "chưa có dữ liệu", description: "Kim loại phóng xạ tổng hợp"},
+            {num: 115, symbol: "Mc", name: "Moscovi", nameEn: "Moscovium", row: 7, col: 15, mass: 288, density: 13, group: 15, period: 7, category: "klsct", electron: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³", oxidation: "0", electronegativity: "chưa có dữ liệu", description: "Kim loại phóng xạ tổng hợp"},
+            {num: 116, symbol: "Lv", name: "Livermori", nameEn: "Livermorium", row: 7, col: 16, mass: 293, density: 12.9, group: 16, period: 7, category: "klsct", electron: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴", oxidation: "0", electronegativity: "chưa có dữ liệu", description: "Kim loại phóng xạ tổng hợp"},
+            {num: 117, symbol: "Ts", name: "Tennessin", nameEn: "Tennessine", row: 7, col: 17, mass: 294, density: 7.2, group: 17, period: 7, category: "Halogen", electron: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵", oxidation: "0", electronegativity: "chưa có dữ liệu", description: "Halogen phóng xạ tổng hợp"},
+            {num: 118, symbol: "Og", name: "Oganesson", nameEn: "Oganesson", row: 7, col: 18, mass: 294, density: 4.9, group: 18, period: 7, category: "kh", electron: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶", oxidation: "0", electronegativity: "chưa có dữ liệu", description: "Khí trơ phóng xạ tổng hợp"},
+            {num: 58, symbol: "Ce", name: "Xeri", nameEn: "Cerium", row: 9, col: 4, mass: 140.12, density: 6.770, group: 0, period: 6, category: "Lantan", electron: "[Xe] 4f¹ 5d¹ 6s²", oxidation: "+3, +4", electronegativity: 1.12, description: "Kim loại mềm màu bạc"},
+            {num: 59, symbol: "Pr", name: "Praseodim", nameEn: "Praseodymium", row: 9, col: 5, mass: 140.91, density: 6.773, group: 0, period: 6, category: "Lantan", electron: "[Xe] 4f³ 6s²", oxidation: "+3", electronegativity: 1.13, description: "Kim loại mềm màu bạc"},
+            {num: 60, symbol: "Nd", name: "Neodim", nameEn: "Neodymium", row: 9, col: 6, mass: 144.24, density: 7.007, group: 0, period: 6, category: "Lantan", electron: "[Xe] 4f⁴ 6s²", oxidation: "+3", electronegativity: 1.14, description: "Kim loại màu bạc vàng"},
+            {num: 61, symbol: "Pm", name: "Prometi", nameEn: "Promethium", row: 9, col: 7, mass: 145, density: 7.26, group: 0, period: 6, category: "Lantan", electron: "[Xe] 4f⁵ 6s²", oxidation: "+3", electronegativity: 1.13, description: "Kim loại phóng xạ màu bạc"},
+            {num: 62, symbol: "Sm", name: "Samari", nameEn: "Samarium", row: 9, col: 8, mass: 150.36, density: 7.52, group: 0, period: 6, category: "Lantan", electron: "[Xe] 4f⁶ 6s²", oxidation: "+3", electronegativity: 1.17, description: "Kim loại màu bạc trắng"},
+            {num: 63, symbol: "Eu", name: "Europi", nameEn: "Europium", row: 9, col: 9, mass: 151.96, density: 5.243, group: 0, period: 6, category: "Lantan", electron: "[Xe] 4f⁷ 6s²", oxidation: "+2, +3", electronegativity: 1.2, description: "Kim loại mềm màu bạc"},
+            {num: 64, symbol: "Gd", name: "Gadolini", nameEn: "Gadolinium", row: 9, col: 10, mass: 157.25, density: 7.895, group: 0, period: 6, category: "Lantan", electron: "[Xe] 4f⁷ 5d¹ 6s²", oxidation: "+3", electronegativity: 1.20, description: "Kim loại màu bạc trắng"},
+            {num: 65, symbol: "Tb", name: "Terbi", nameEn: "Terbium", row: 9, col: 11, mass: 158.93, density: 8.229, group: 0, period: 6, category: "Lantan", electron: "[Xe] 4f⁹ 6s²", oxidation: "+3", electronegativity: 1.2, description: "Kim loại mềm màu bạc xám"},
+            {num: 66, symbol: "Dy", name: "Dysprosi", nameEn: "Dysprosium", row: 9, col: 12, mass: 162.50, density: 8.55, group: 0, period: 6, category: "Lantan", electron: "[Xe] 4f¹⁰ 6s²", oxidation: "+3", electronegativity: 1.22, description: "Kim loại màu bạc trắng"},
+            {num: 67, symbol: "Ho", name: "Holmi", nameEn: "Holmium", row: 9, col: 13, mass: 164.93, density: 8.795, group: 0, period: 6, category: "Lantan", electron: "[Xe] 4f¹¹ 6s²", oxidation: "+3", electronegativity: 1.23, description: "Kim loại màu bạc trắng"},
+            {num: 68, symbol: "Er", name: "Erbi", nameEn: "Erbium", row: 9, col: 14, mass: 167.26, density: 9.066, group: 0, period: 6, category: "Lantan", electron: "[Xe] 4f¹² 6s²", oxidation: "+3", electronegativity: 1.24, description: "Kim loại mềm màu bạc"},
+            {num: 69, symbol: "Tm", name: "Thuli", nameEn: "Thulium", row: 9, col: 15, mass: 168.93, density: 9.321, group: 0, period: 6, category: "Lantan", electron: "[Xe] 4f¹³ 6s²", oxidation: "+3", electronegativity: 1.25, description: "Kim loại màu bạc xám"},
+            {num: 70, symbol: "Yb", name: "Ytterbi", nameEn: "Ytterbium", row: 9, col: 16, mass: 173.05, density: 6.965, group: 0, period: 6, category: "Lantan", electron: "[Xe] 4f¹⁴ 6s²", oxidation: "+3", electronegativity: 1.1, description: "Kim loại mềm màu bạc trắng"},
+            {num: 71, symbol: "Lu", name: "Luteti", nameEn: "Lutetium", row: 9, col: 17, mass: 174.97, density: 9.840, group: 3, period: 6, category: "Lantan", electron: "[Xe] 4f¹⁴ 5d¹ 6s²", oxidation: "+3", electronegativity: 1.27, description: "Kim loại màu bạc trắng"},
+            {num: 89, symbol: "Ac", name: "Actini", nameEn: "Actinium", row: 7, col: 3, mass: 227, density: 10.07, group: 3, period: 7, category: "Actini", electron: "[Rn] 6d¹ 7s²", oxidation: "+3", electronegativity: 1.1, description: "Kim loại phóng xạ màu bạc"},
+            {num: 90, symbol: "Th", name: "Thori", nameEn: "Thorium", row: 10, col: 4, mass: 232.04, density: 11.72, group: 0, period: 7, category: "Actini", electron: "[Rn] 6d² 7s²", oxidation: "+4", electronegativity: 1.3, description: "Kim loại phóng xạ màu bạc"},
+            {num: 91, symbol: "Pa", name: "Protactini", nameEn: "Protactinium", row: 10, col: 5, mass: 231.04, density: 15.37, group: 0, period: 7, category: "Actini", electron: "[Rn] 5f² 6d¹ 7s²", oxidation: "+5", electronegativity: 1.5, description: "Kim loại phóng xạ màu bạc"},
+            {num: 92, symbol: "U", name: "Urani", nameEn: "Uranium", row: 10, col: 6, mass: 238.03, density: 18.95, group: 0, period: 7, category: "Actini", electron: "[Rn] 5f³ 6d¹ 7s²", oxidation: "+6", electronegativity: 1.38, description: "Kim loại phóng xạ màu bạc xám"},
+            {num: 93, symbol: "Np", name: "Neptuni", nameEn: "Neptunium", row: 10, col: 7, mass: 237, density: 20.45, group: 0, period: 7, category: "Actini", electron: "[Rn] 5f⁴ 6d¹ 7s²", oxidation: "+5", electronegativity: 1.36, description: "Kim loại phóng xạ màu bạc"},
+            {num: 94, symbol: "Pu", name: "Plutoni", nameEn: "Plutonium", row: 10, col: 8, mass: 244, density: 19.84, group: 0, period: 7, category: "Actini", electron: "[Rn] 5f⁶ 7s²", oxidation: "+4", electronegativity: 1.28, description: "Kim loại phóng xạ màu bạc"},
+            {num: 95, symbol: "Am", name: "Americi", nameEn: "Americium", row: 10, col: 9, mass: 243, density: 13.69, group: 0, period: 7, category: "Actini", electron: "[Rn] 5f⁷ 7s²", oxidation: "+3", electronegativity: 1.13, description: "Kim loại phóng xạ màu bạc"},
+            {num: 96, symbol: "Cm", name: "Curi", nameEn: "Curium", row: 10, col: 10, mass: 247, density: 13.51, group: 0, period: 7, category: "Actini", electron: "[Rn] 5f⁷ 6d¹ 7s²", oxidation: "+3", electronegativity: 1.28, description: "Kim loại phóng xạ màu bạc"},
+            {num: 97, symbol: "Bk", name: "Berkeli", nameEn: "Berkelium", row: 10, col: 11, mass: 247, density: 14.79, group: 0, period: 7, category: "Actini", electron: "[Rn] 5f⁹ 7s²", oxidation: "+3", electronegativity: 1.3, description: "Kim loại phóng xạ màu bạc"},
+            {num: 98, symbol: "Cf", name: "Califoni", nameEn: "Californium", row: 10, col: 12, mass: 251, density: 15.1, group: 0, period: 7, category: "Actini", electron: "[Rn] 5f¹⁰ 7s²", oxidation: "+3", electronegativity: 1.3, description: "Kim loại phóng xạ màu bạc"},
+            {num: 99, symbol: "Es", name: "Einsteini", nameEn: "Einsteinium", row: 10, col: 13, mass: 252, density: 8.84, group: 0, period: 7, category: "Actini", electron: "[Rn] 5f¹¹ 7s²", oxidation: "+3", electronegativity: 1.3, description: "Kim loại phóng xạ màu bạc"},
+            {num: 100, symbol: "Fm", name: "Fermi", nameEn: "Fermium", row: 10, col: 14, mass: 257, density: "chưa có dữ diệu", group: 0, period: 7, category: "Actini", electron: "[Rn] 5f¹² 7s²", oxidation: "+3", electronegativity: 1.3, description: "Kim loại phóng xạ màu bạc"},
+            {num: 101, symbol: "Md", name: "Mendelevi", nameEn: "Mendelevium", row: 10, col: 15, mass: 258, density: "chưa có dữ liệu", group: 0, period: 7, category: "Actini", electron: "[Rn] 5f¹³ 7s²", oxidation: " +3", electronegativity: 1.3, description: "Kim loại phóng xạ màu bạc"},
+            {num: 102, symbol: "No", name: "Nobeli", nameEn: "Nobelium", row: 10, col: 16, mass: 259, density: "chưa có dữ liệu", group: 0, period: 7, category: "Actini", electron: "[Rn] 5f¹⁴ 7s²", oxidation: "+2, +3", electronegativity: 1.3, description: "Kim loại phóng xạ màu bạc"},
+            {num: 103, symbol: "Lr", name: "Lorensi", nameEn: "Lawrencium", row: 10, col: 17, mass: 262, density: "chưa có dữ liệu", group: 3, period: 7, category: "Actini", electron: "[Rn] 5f¹⁴ 7s² 7p¹", oxidation: "+3", electronegativity: 1.3, description: "Kim loại phóng xạ màu bạc"}
+        ];
+
+    const categories = {
+      "klk": "Kim loại kiềm",
+      "klkt": "Kim loại kiềm thổ",
+      "klct": "Kim loại chuyển tiếp",
+      "klsct": "Kim loại sau chuyển tiếp",
+      "ak": "Á kim",
+      "pk": "Phi kim",
+      "Halogen": "Halogen",
+      "kh": "Khí hiếm",
+      "Lantan": "Lanthanides",
+      "Actini": "Actinides",
+    };
+
+    function renderPeriodicTable() {
+      const table = document.getElementById('periodic-table');
+      table.innerHTML = '';
+
+      const maxRow = Math.max(...elements.map(e => e.row));
+      const maxCol = 18;
+
+      for (let row = 1; row <= maxRow; row++) {
+        for (let col = 1; col <= maxCol; col++) {
+          const element = elements.find(e => e.row === row && e.col === col);
+          
+          if (element) {
+            const div = document.createElement('div');
+            div.className = `element ${element.category}`;
+            div.dataset.num = element.num;
+            div.innerHTML = `
+              <div class="element-num">${element.num}</div>
+              <div class="element-mass">${element.mass}</div>
+              <div class="element-symbol">${element.symbol}</div>
+              <div class="element-name">${element.name}</div>
+            `;
+            div.addEventListener('click', () => showElementDetails(element));
+            table.appendChild(div);
+          } else {
+            const emptyDiv = document.createElement('div');
+            emptyDiv.className = 'empty-cell';
+            table.appendChild(emptyDiv);
+          }
+        }
+      }
+    }
+
+    function renderLegend() {
+      const legendItems = document.getElementById('legend-items');
+      legendItems.innerHTML = '';
+
+      Object.entries(categories).forEach(([key, label]) => {
+        const div = document.createElement('div');
+        div.className = 'legend-item';
+        div.innerHTML = `
+          <div class="legend-color ${key}"></div>
+          <div class="legend-label">${label}</div>
+        `;
+        div.addEventListener('click', () => filterByCategory(key));
+        legendItems.appendChild(div);
+      });
+    }
+
+    function showElementDetails(element) {
+      const modal = document.getElementById('element-modal');
+      
+      modal.className = `modal ${element.category}`;
+      
+      document.getElementById('modal-symbol').textContent = element.symbol;
+      document.getElementById('modal-name').textContent = element.name;
+      document.getElementById('modal-category').textContent = categories[element.category];
+
+      const details = document.getElementById('modal-details');
+      details.innerHTML = `
+        <div class="detail-item">
+          <div class="detail-label">Số hiệu nguyên tử</div>
+          <div class="detail-value">${element.num}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Ký hiệu nguyên tử</div>
+          <div class="detail-value">${element.symbol}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Nguyên tử khối trung bình</div>
+          <div class="detail-value">${element.mass}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Nhóm</div>
+          <div class="detail-value">${element.group}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Chu kì</div>
+          <div class="detail-value">${element.period}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Loại nguyên tố</div>
+          <div class="detail-value">${categories[element.category]}</div>
+        </div>
+        <div class="detail-item" style="grid-column: 1 / -1;">
+          <div class="detail-label">Tên nguyên tố</div>
+          <div class="detail-value" style="font-size: 20px;">${element.nameEn}</div>
+        </div>
+        <div class="detail-item" style="grid-column: 1 / -1;">
+          <div class="detail-label">Cấu hình electron</div>
+          <div class="detail-value" style="font-size: 16px;">${element.electron || 'N/A'}</div>
+        </div>
+         <div class="detail-item" style="grid-column: 1 / -1;">
+          <div class="detail-label">Độ âm điện</div>
+          <div class="detail-value" style="font-size: 16px;">${element.electronegativity || 'N/A'}</div>
+        </div>
+         <div class="detail-item" style="grid-column: 1 / -1;">
+          <div class="detail-label">Khối lượng riêng</div>
+          <div class="detail-value" style="font-size: 16px;">${element.density || 'N/A'}</div>
+        </div>
+        <div class="detail-item" style="grid-column: 1 / -1;">
+          <div class="detail-label">Số oxi hóa phổ biến</div>
+          <div class="detail-value" style="font-size: 16px;">${element.oxidation }</div>
+        </div>
+        <div class="detail-item" style="grid-column: 1 / -1;">
+          <div class="detail-label">Mô tả</div>
+          <div class="detail-value" style="font-size: 16px;">${element.description }</div>
+        </div>
+      `;
+
+      modal.classList.add('active');
+    }
+
+    function filterByCategory(category) {
+      const elementDivs = document.querySelectorAll('.element');
+      elementDivs.forEach(div => {
+        if (div.classList.contains(category)) {
+          div.classList.remove('dimmed');
+          div.classList.add('highlighted');
+        } else {
+          div.classList.add('dimmed');
+          div.classList.remove('highlighted');
+        }
+      });
+    }
+
+    function searchElement(query) {
+      if (!query) {
+        resetTable();
+        return;
+      }
+
+      const lowerQuery = query.toLowerCase();
+      const elementDivs = document.querySelectorAll('.element');
+      
+      elementDivs.forEach(div => {
+        const num = div.dataset.num;
+        const element = elements.find(e => e.num == num);
+        
+        if (element.name.toLowerCase().includes(lowerQuery) || 
+            element.nameEn.toLowerCase().includes(lowerQuery) ||
+            element.symbol.toLowerCase().includes(lowerQuery) ||
+            element.num.toString() === lowerQuery) {
+          div.classList.remove('dimmed');
+          div.classList.add('highlighted');
+        } else {
+          div.classList.add('dimmed');
+          div.classList.remove('highlighted');
+        }
+      });
+    }
+
+    function resetTable() {
+      const elementDivs = document.querySelectorAll('.element');
+      elementDivs.forEach(div => {
+        div.classList.remove('dimmed', 'highlighted');
+      });
+      document.getElementById('search-input').value = '';
+    }
+
+    async function onElectronChange(electron) {
+      const baseSize = electron.font_size || defaultElectron.font_size;
+      const customFont = electron.font_family || defaultElectron.font_family;
+      const baseFontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const backgroundColor = electron.background_color || defaultElectron.background_color;
+      const surfaceColor = electron.surface_color || defaultElectron.surface_color;
+      const textColor = electron.text_color || defaultElectron.text_color;
+      const primaryActionColor = electron.primary_action_color || defaultElectron.primary_action_color;
+      const secondaryActionColor = electron.secondary_action_color || defaultElectron.secondary_action_color;
+
+      document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.body.style.background = `linear-gradient(135deg, ${backgroundColor} 0%, ${backgroundColor}dd 100%)`;
+
+      document.querySelector('.wrapper').style.background = surfaceColor;
+
+      document.getElementById('main-title').textContent = electron.main_title || defaultElectron.main_title;
+      document.getElementById('main-title').style.fontSize = `${baseSize * 1.75}px`;
+      document.getElementById('main-title').style.color = textColor;
+
+      document.getElementById('legend-title').textContent = electron.legend_title || defaultElectron.legend_title;
+      document.getElementById('legend-title').style.fontSize = `${baseSize}px`;
+      document.getElementById('legend-title').style.color = textColor;
+
+      const searchInput = document.getElementById('search-input');
+      searchInput.placeholder = electron.search_placeholder || defaultElectron.search_placeholder;
+      searchInput.style.fontSize = `${baseSize * 0.875}px`;
+      searchInput.style.borderColor = secondaryActionColor;
+
+      const buttons = document.querySelectorAll('button');
+      buttons.forEach(btn => {
+        btn.style.background = primaryActionColor;
+        btn.style.fontSize = `${baseSize * 0.875}px`;
+      });
+
+      document.getElementById('search-btn').textContent = electron.search_button_text || defaultElectron.search_button_text;
+      document.getElementById('reset-btn').textContent = electron.reset_button_text || defaultElectron.reset_button_text;
+
+      const elementDivs = document.querySelectorAll('.element-symbol');
+      elementDivs.forEach(el => {
+        el.style.fontSize = `${baseSize * 1.125}px`;
+        el.style.color = textColor;
+      });
+
+      const elementNames = document.querySelectorAll('.element-name');
+      elementNames.forEach(el => {
+        el.style.fontSize = `${baseSize * 0.5}px`;
+      });
+
+      const legendLabels = document.querySelectorAll('.legend-label');
+      legendLabels.forEach(el => {
+        el.style.fontSize = `${baseSize * 0.8125}px`;
+      });
+    }
+
+    document.getElementById('search-btn').addEventListener('click', () => {
+      const query = document.getElementById('search-input').value;
+      searchElement(query);
+    });
+
+    document.getElementById('search-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        const query = e.target.value;
+        searchElement(query);
+      }
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', resetTable);
+
+    document.getElementById('modal-close').addEventListener('click', () => {
+      document.getElementById('element-modal').classList.remove('active');
+    });
+
+    renderPeriodicTable();
+    renderLegend();
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultElectron: defaultElectron,
+        onElectronChange: onElectronChange,
+        mapToCapabilities: (electron) => ({
+          recolorables: [
+            {
+              get: () => electron.background_color || defaultElectron.background_color,
+              set: (value) => {
+                electron.background_color = value;
+                window.elementSdk.setElectron({ background_color: value });
+              }
+            },
+            {
+              get: () => electron.surface_color || defaultElectron.surface_color,
+              set: (value) => {
+                electron.surface_color = value;
+                window.elementSdk.setElectron({ surface_color: value });
+              }
+            },
+            {
+              get: () => electron.text_color || defaultElectron.text_color,
+              set: (value) => {
+                electron.text_color = value;
+                window.elementSdk.setElectron({ text_color: value });
+              }
+            },
+            {
+              get: () => electron.primary_action_color || defaultElectron.primary_action_color,
+              set: (value) => {
+                electron.primary_action_color = value;
+                window.elementSdk.setElectron({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => electron.secondary_action_color || defaultElectron.secondary_action_color,
+              set: (value) => {
+                electron.secondary_action_color = value;
+                window.elementSdk.setElectron({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => electron.font_family || defaultElectron.font_family,
+            set: (value) => {
+              electron.font_family = value;
+              window.elementSdk.setElectron({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => electron.font_size || defaultElectron.font_size,
+            set: (value) => {
+              electron.font_size = value;
+              window.elementSdk.setElectron({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (electron) => new Map([
+          ["main_title", electron.main_title || defaultElectron.main_title],
+          ["legend_title", electron.legend_title || defaultElectron.legend_title],
+          ["search_placeholder", electron.search_placeholder || defaultElectron.search_placeholder],
+          ["reset_button_text", electron.reset_button_text || defaultElectron.reset_button_text],
+          ["search_button_text", electron.search_button_text || defaultElectron.search_button_text]
+        ])
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a18bf726151c51a',t:'MTc2MzY1MDEwMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
